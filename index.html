@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nurwijaya LCD - Manajemen Tempo &amp; Stok</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nurwijaya LCD" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230f172a'/%3E%3Crect x='34' y='44' width='124' height='86' rx='12' fill='%231e293b' stroke='%2338bdf8' stroke-width='6'/%3E%3Ccircle cx='96' cy='87' r='18' fill='%2338bdf8'/%3E%3Crect x='56' y='142' width='80' height='12' rx='6' fill='%2322c55e'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --surface-3: #0f172a;
+      --border: #283548;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+      border: 1px solid #1e3a8a;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .topbar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button, .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      text-decoration: none;
+    }
+
+    button:active, .btn:active {
+      transform: scale(0.98);
+    }
+
+    button:hover, .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: #15803d;
+      border-color: #22c55e;
+      color: #fff;
+    }
+
+    .btn-warning {
+      background: #b45309;
+      border-color: #f59e0b;
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: #991b1b;
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .global-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .global-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .mini-stat .label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .mini-stat .val {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .invoice-switcher {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .inv-tab {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      min-width: 175px;
+      text-align: left;
+    }
+
+    .inv-tab.active {
+      border-color: var(--accent);
+      background: #132238;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .inv-tab .inv-code {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--accent);
+    }
+
+    .inv-tab .inv-sup {
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inv-tab .inv-rem {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .alert-banner {
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+
+    .alert-warn {
+      background: var(--warning-bg);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .alert-danger {
+      background: var(--danger-bg);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .alert-ok {
+      background: var(--success-bg);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #bbf7d0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-box {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .kpi-num {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    .progress-wrap {
+      background: var(--surface-3);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 12px 0 6px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #22c55e);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 14px;
+      font-size: 0.85rem;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .meta-key {
+      color: var(--muted);
+      font-size: 0.76rem;
+      display: block;
+    }
+
+    .meta-val {
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    .scheme-box {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-top: 10px;
+    }
+
+    .scheme-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed #253347;
+      font-size: 0.85rem;
+      gap: 8px;
+    }
+
+    .scheme-item:last-child {
+      border-bottom: none;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-ok {
+      background: var(--success-bg);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .badge-wait {
+      background: var(--warning-bg);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .item-card {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .item-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #f8fafc;
+    }
+
+    .item-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .item-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid #1e293b;
+      flex-wrap: wrap;
+    }
+
+    .qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px 6px;
+    }
+
+    .qty-num {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .pay-log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      overflow: hidden;
+      margin: auto;
+    }
+
+    .modal-head {
+      background: #0f172a;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .modal-body {
+      padding: 16px;
+      max-height: 82vh;
+      overflow-y: auto;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface-3);
+      border: 1px solid #334155;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .draft-item-card {
+      background: var(--surface-3);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .draft-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .grand-box {
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 2000;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="topbar-head">
+        <div>
+          <h1 class="brand-title">Nurwijaya LCD</h1>
+          <p class="brand-sub">Manajemen Tempo Pembayaran, Cicilan &amp; Stok LCD</p>
+        </div>
+        <span id="installBadge" class="badge badge-wait" style="display:none;">Mode Aplikasi Aktif</span>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnInstallApp" class="btn-success btn-sm" style="display:none;">+ Pasang Aplikasi di HP</button>
+        <button id="btnOpenNewInvoice" class="btn-primary btn-sm">+ Upload / Invoice Baru</button>
+        <button id="btnOpenBackup" class="btn-sm">Backup / Restore</button>
+        <button id="btnOpenApiKey" class="btn-sm">API Key AI</button>
+      </div>
+    </div>
+
+    <div class="global-strip">
+      <div class="mini-stat">
+        <div class="label">Total Sisa Semua Tagihan</div>
+        <div class="val" id="globalRemaining" style="color:#fbbf24;">Rp 0</div>
+      </div>
+      <div class="mini-stat">
+        <div class="label">Invoice Aktif</div>
+        <div class="val" id="globalActiveCount">0</div>
+      </div>
+      <div class="mini-stat">
+        <div class="label">Invoice Lunas</div>
+        <div class="val" id="globalPaidCount" style="color:#4ade80;">0</div>
+      </div>
+    </div>
+
+    <div id="invoiceSwitcher" class="invoice-switcher"></div>
+
+    <div id="activeInvoiceContainer"></div>
+  </div>
+
+  <!-- MODAL UPLOAD / INVOICE BARU -->
+  <div id="newInvoiceModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3>Upload / Tambah Invoice Baru</h3>
+        <button class="btn-sm" onclick="closeModal('newInvoiceModal')">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>1. Upload Foto / Screenshot Invoice</label>
+          <input type="file" id="invoiceFileInput" accept="image/*" capture="environment" />
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" id="btnRunAiExtract" class="btn-primary btn-sm">Ekstrak Otomatis Daftar Barang (AI)</button>
+            <button type="button" id="btnSampleText" class="btn-sm">Isi Contoh Teks Nota</button>
+          </div>
+          <div id="extractStatus" class="item-sub" style="margin-top:6px;">Pilih foto nota untuk mengekstrak daftar barang secara otomatis.</div>
+          <img id="draftPhotoPreview" class="preview-img" style="display:none;" alt="Preview Foto Nota" />
+        </div>
+
+        <div class="form-group">
+          <label>Teks Hasil Bacaan / Paste Teks Nota (Opsional)</label>
+          <textarea id="rawNotaText" rows="3" placeholder="Tempel teks nota di sini atau biarkan terisi otomatis saat foto diunggah..."></textarea>
+          <button type="button" id="btnParseTextOnly" class="btn-sm" style="margin-top:6px;">Baca dari Teks di Atas</button>
+        </div>
+
+        <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Supplier / Perusahaan</label>
+            <input type="text" id="newSupplier" placeholder="Contoh: CV. Ariera Teknologi" />
+          </div>
+          <div class="form-group">
+            <label>No. Invoice</label>
+            <input type="text" id="newInvoiceNo" placeholder="Contoh: ATM207" />
+          </div>
+          <div class="form-group">
+            <label>No. PO / Pemesanan</label>
+            <input type="text" id="newPoNo" placeholder="Contoh: NS001" />
+          </div>
+          <div class="form-group">
+            <label>Kepada / Toko</label>
+            <input type="text" id="newCustomer" value="Nurwijaya" />
+          </div>
+          <div class="form-group">
+            <label>Tanggal PO</label>
+            <input type="date" id="newPoDate" />
+          </div>
+          <div class="form-group">
+            <label>Tanggal Jatuh Tempo</label>
+            <input type="date" id="newDueDate" />
+          </div>
+          <div class="form-group">
+            <label>Bank &amp; No. Rekening</label>
+            <input type="text" id="newBankAccount" placeholder="Contoh: BCA 4182005758" />
+          </div>
+          <div class="form-group">
+            <label>Atas Nama Rekening / Finance</label>
+            <input type="text" id="newAccountHolder" placeholder="Contoh: Arief Deris Firmansyah" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Kontak / Finance (untuk format WA)</label>
+          <input type="text" id="newContactName" placeholder="Contoh: Rani Sumarni (Finance)" />
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+          <label style="margin:0;">2. Daftar Barang / LCD</label>
+          <button type="button" id="btnAddDraftItem" class="btn-sm btn-primary">+ Tambah Item</button>
+        </div>
+
+        <div id="draftItemsContainer" style="margin-top:10px;"></div>
+
+        <div class="grand-box">
+          <div>
+            <div style="font-size:0.78rem; color:var(--muted);">Total Kuantitas &amp; Tagihan</div>
+            <div id="draftSummaryQty" style="font-weight:700; font-size:0.95rem;">0 unit</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.78rem; color:var(--muted);">Grand Total</div>
+            <div id="draftGrandTotal" style="font-weight:800; font-size:1.15rem; color:#38bdf8;">Rp 0</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btnSaveNewInvoice" class="btn-success" style="flex:1;">Simpan Invoice</button>
+          <button type="button" onclick="closeModal('newInvoiceModal')">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CATAT SETORAN -->
+  <div id="paymentModal" class="modal-backdrop">
+    <div class="modal-panel" style="max-width:460px;">
+      <div class="modal-head">
+        <h3>Catat Setoran / Pembayaran</h3>
+        <button class="btn-sm" onclick="closeModal('paymentModal')">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Nominal Pembayaran (Rp)</label>
+          <input type="number" id="payAmountInput" min="1" step="1" placeholder="Masukkan nominal rupiah" />
+        </div>
+        <div class="btn-row" id="quickPayButtons" style="margin-bottom:12px;"></div>
+        <div class="form-group">
+          <label>Tanggal Bayar</label>
+          <input type="date" id="payDateInput" />
+        </div>
+        <div class="form-group">
+          <label>Catatan / Keterangan</label>
+          <input type="text" id="payNoteInput" placeholder="Contoh: Transfer BCA cicilan ke-1" />
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btnConfirmPayment" class="btn-success" style="flex:1;">Simpan Pembayaran</button>
+          <button type="button" onclick="closeModal('paymentModal')">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FOTO NOTA -->
+  <div id="photoModal" class="modal-backdrop">
+    <div class="modal-panel" style="max-width:540px;">
+      <div class="modal-head">
+        <h3>Foto Arsip Invoice</h3>
+        <button class="btn-sm" onclick="closeModal('photoModal')">Tutup</button>
+      </div>
+      <div class="modal-body" id="photoModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL BACKUP / RESTORE -->
+  <div id="backupModal" class="modal-backdrop">
+    <div class="modal-panel" style="max-width:520px;">
+      <div class="modal-head">
+        <h3>Backup &amp; Restore Data (JSON)</h3>
+        <button class="btn-sm" onclick="closeModal('backupModal')">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <p class="item-sub" style="margin-bottom:12px;">
+          Unduh file JSON untuk menyimpan cadangan seluruh invoice, stok terjual, dan riwayat pembayaran.
+        </p>
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button type="button" id="btnDownloadBackup" class="btn-primary btn-sm">Download Backup JSON</button>
+          <label class="btn btn-sm" style="margin:0; cursor:pointer;">
+            Restore File JSON
+            <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+        <div class="form-group">
+          <label>Atau Tempel / Salin Teks JSON</label>
+          <textarea id="backupJsonArea" rows="6"></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btnApplyJsonText" class="btn-success btn-sm">Terapkan JSON dari Kolom</button>
+          <button type="button" id="btnResetDemo" class="btn-danger btn-sm">Reset ke Data Awal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL API KEY GEMINI -->
+  <div id="apiKeyModal" class="modal-backdrop">
+    <div class="modal-panel" style="max-width:460px;">
+      <div class="modal-head">
+        <h3>Pengaturan Gemini API Key</h3>
+        <button class="btn-sm" onclick="closeModal('apiKeyModal')">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <p class="item-sub" style="margin-bottom:10px;">
+          Digunakan untuk membaca foto invoice secara otomatis ke daftar barang. Jika kosong, aplikasi tetap bisa membaca pola teks nota yang ditempel atau diinput manual.
+        </p>
+        <div class="form-group">
+          <label>Gemini API Key</label>
+          <input type="password" id="geminiApiKeyInput" placeholder="AIza..." />
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btnSaveApiKey" class="btn-success btn-sm">Simpan API Key</button>
+          <button type="button" id="btnClearApiKey" class="btn-danger btn-sm">Hapus Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "nurwijaya_lcd_app_v1";
+    const API_KEY_STORAGE = "nurwijaya_lcd_gemini_key_v1";
+
+    const DEFAULT_DATA = {
+      activeInvoiceId: "inv-atm207",
+      invoices: [
+        {
+          id: "inv-atm207",
+          supplier: "CV. Ariera Teknologi",
+          invoiceNo: "ATM207",
+          poNo: "NS001",
+          customer: "Nurwijaya",
+          poDate: "2026-12-02",
+          dueDate: "2026-12-22",
+          bankAccount: "BCA 4182005758",
+          accountHolder: "Arief Deris Firmansyah",
+          contactName: "Rani Sumarni (Finance)",
+          photoDataUrl: "",
+          items: [
+            { id: "it-1", name: "MEETOO REALME C20/C11 2021", qty: 1, unitPrice: 112860, sold: 0 },
+            { id: "it-2", name: "MEETOO OPPO A60/A3X", qty: 1, unitPrice: 128820, sold: 0 },
+            { id: "it-3", name: "MEETOO OPPO A15/A57/A18", qty: 3, unitPrice: 117720, sold: 0 },
+            { id: "it-4", name: "ZEVAN VIVO Y28", qty: 1, unitPrice: 134520, sold: 0 },
+            { id: "it-5", name: "MEETOO VIVO Y91", qty: 1, unitPrice: 108870, sold: 0 },
+            { id: "it-6", name: "WONDERFUL VIVO Y12", qty: 1, unitPrice: 116280, sold: 0 },
+            { id: "it-7", name: "WONDERFUL VIVO Y20", qty: 3, unitPrice: 109440, sold: 0 }
+          ],
+          payments: []
+        }
+      ]
+    };
+
+    let state = loadState();
+    let draftItems = [];
+    let draftPhotoDataUrl = "";
+    let deferredInstallPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.invoices) || parsed.invoices.length === 0) {
+          return structuredClone(DEFAULT_DATA);
+        }
+        return parsed;
+      } catch (e) {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function formatRp(num) {
+      const n = Math.round(Number(num) || 0);
+      return "Rp " + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function parseNumberLoose(val) {
+      if (typeof val === "number") return isFinite(val) ? Math.round(val) : 0;
+      if (!val) return 0;
+      let str = String(val).replace(/rp/gi, "").replace(/\s+/g, "").trim();
+      if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(str)) {
+        str = str.replace(/\./g, "").replace(/,\d+$/, "");
+      } else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(str)) {
+        str = str.replace(/,/g, "").replace(/\.\d+$/, "");
+      } else {
+        str = str.replace(/[^\d]/g, "");
+      }
+      return parseInt(str, 10) || 0;
+    }
+
+    function formatDateIndo(dateStr) {
+      if (!dateStr) return "-";
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function daysDiffFromToday(dateStr) {
+      if (!dateStr) return null;
+      const now = new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const [y, m, d] = dateStr.split("-").map(Number);
+      if (!y || !m || !d) return null;
+      const targetMidnight = new Date(y, m - 1, d);
+      return Math.round((targetMidnight - todayMidnight) / (1000 * 60 * 60 * 24));
+    }
+
+    function getInvoiceTotals(inv) {
+      const totalAmount = (inv.items || []).reduce((acc, it) => acc + (Number(it.qty) || 0) * (Number(it.unitPrice) || 0), 0);
+      const totalQty = (inv.items || []).reduce((acc, it) => acc + (Number(it.qty) || 0), 0);
+      const soldQty = (inv.items || []).reduce((acc, it) => acc + (Number(it.sold) || 0), 0);
+      const rotatedModal = (inv.items || []).reduce((acc, it) => acc + (Number(it.sold) || 0) * (Number(it.unitPrice) || 0), 0);
+      const paidAmount = (inv.payments || []).reduce((acc, p) => acc + (Number(p.amount) || 0), 0);
+      const remainingAmount = Math.max(0, totalAmount - paidAmount);
+      const pct = totalAmount > 0 ? Math.min(100, Math.round((paidAmount / totalAmount) * 100)) : 0;
+      return { totalAmount, totalQty, soldQty, rotatedModal, paidAmount, remainingAmount, pct };
+    }
+
+    function getActiveInvoice() {
+      return state.invoices.find(i => i.id === state.activeInvoiceId) || state.invoices[0];
+    }
+
+    function renderAll() {
+      if (!state.invoices.some(i => i.id === state.activeInvoiceId) && state.invoices[0]) {
+        state.activeInvoiceId = state.invoices[0].id;
+      }
+      renderGlobalSummary();
+      renderSwitcher();
+      renderActiveInvoice();
+      saveState();
+    }
+
+    function renderGlobalSummary() {
+      let totalRem = 0;
+      let activeCount = 0;
+      let paidCount = 0;
+      state.invoices.forEach(inv => {
+        const t = getInvoiceTotals(inv);
+        totalRem += t.remainingAmount;
+        if (t.remainingAmount === 0 && t.totalAmount > 0) {
+          paidCount += 1;
+        } else {
+          activeCount += 1;
+        }
+      });
+      document.getElementById("globalRemaining").textContent = formatRp(totalRem);
+      document.getElementById("globalActiveCount").textContent = String(activeCount);
+      document.getElementById("globalPaidCount").textContent = String(paidCount);
+    }
+
+    function renderSwitcher() {
+      const el = document.getElementById("invoiceSwitcher");
+      el.innerHTML = state.invoices.map(inv => {
+        const t = getInvoiceTotals(inv);
+        const activeClass = inv.id === state.activeInvoiceId ? "active" : "";
+        return `
+          <button type="button" class="inv-tab ${activeClass}" onclick="selectInvoice('${inv.id}')">
+            <div class="inv-code">${escapeHtml(inv.invoiceNo || "INV")}</div>
+            <div class="inv-sup">${escapeHtml(inv.supplier || "Supplier")}</div>
+            <div class="inv-rem">Sisa: <strong>${formatRp(t.remainingAmount)}</strong> · Tempo ${formatDateIndo(inv.dueDate)}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectInvoice(id) {
+      state.activeInvoiceId = id;
+      renderAll();
+    }
+
+    function renderActiveInvoice() {
+      const inv = getActiveInvoice();
+      const container = document.getElementById("activeInvoiceContainer");
+      if (!inv) {
+        container.innerHTML = `<div class="card">Belum ada data invoice. Klik <strong>+ Upload / Invoice Baru</strong>.</div>`;
+        return;
+      }
+
+      const t = getInvoiceTotals(inv);
+      const diffDays = daysDiffFromToday(inv.dueDate);
+
+      let alertHtml = "";
+      if (t.remainingAmount === 0 && t.totalAmount > 0) {
+        alertHtml = `<div class="alert-banner alert-ok"><strong>Lunas!</strong> Tagihan invoice ${escapeHtml(inv.invoiceNo)} sudah lunas sepenuhnya.</div>`;
+      } else if (diffDays !== null && diffDays < 0) {
+        alertHtml = `<div class="alert-banner alert-danger"><strong>Lewat Jatuh Tempo (${Math.abs(diffDays)} hari)!</strong> Segera selesaikan sisa tagihan ${formatRp(t.remainingAmount)}.</div>`;
+      } else if (diffDays !== null && diffDays <= 3) {
+        alertHtml = `<div class="alert-banner alert-warn"><strong>Mendekati Jatuh Tempo (H-${diffDays})!</strong> Target pelunasan ${formatDateIndo(inv.dueDate)}. Sisa tagihan: <strong>${formatRp(t.remainingAmount)}</strong>.</div>`;
+      } else if (diffDays !== null) {
+        alertHtml = `<div class="alert-banner alert-warn"><strong>Sisa Waktu ${diffDays} Hari</strong> menuju jatuh tempo ${formatDateIndo(inv.dueDate)}. Usahakan cicil bertahap agar tidak menumpuk.</div>`;
+      }
+
+      const s1 = Math.round(t.totalAmount / 3);
+      const s2 = Math.round(t.totalAmount / 3);
+      const s3 = Math.max(0, t.totalAmount - s1 - s2);
+      const schemeSteps = [
+        { label: "Cicilan Tahap 1", target: s1, cum: s1 },
+        { label: "Cicilan Tahap 2", target: s2, cum: s1 + s2 },
+        { label: "Pelunasan Akhir", target: s3, cum: t.totalAmount }
+      ];
+
+      const schemeHtml = schemeSteps.map(st => {
+        const done = t.paidAmount >= st.cum && t.totalAmount > 0;
+        return `
+          <div class="scheme-item">
+            <div>
+              <strong>${st.label}</strong>
+              <div class="item-sub">Akumulasi target: ${formatRp(st.cum)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:700;">${formatRp(st.target)}</div>
+              <span class="badge ${done ? "badge-ok" : "badge-wait"}">${done ? "Tercapai" : "Menunggu"}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const itemsHtml = (inv.items || []).map(it => {
+        const qty = Number(it.qty) || 0;
+        const sold = Math.min(qty, Math.max(0, Number(it.sold) || 0));
+        const remStock = Math.max(0, qty - sold);
+        const price = Number(it.unitPrice) || 0;
+        const subtotal = qty * price;
+        return `
+          <div class="item-card">
+            <div class="item-top">
+              <div>
+                <div class="item-name">${escapeHtml(it.name)}</div>
+                <div class="item-sub">Harga Satuan: ${formatRp(price)} · Subtotal: <strong>${formatRp(subtotal)}</strong></div>
+              </div>
+              <span class="badge ${remStock === 0 && qty > 0 ? "badge-ok" : "badge-wait"}">Sisa Stok: ${remStock}/${qty}</span>
+            </div>
+            <div class="item-bottom">
+              <div class="item-sub">Terjual: <strong>${sold}</strong> unit · Modal berputar: <strong>${formatRp(sold * price)}</strong></div>
+              <div class="qty-ctrl">
+                <button type="button" class="btn-sm" onclick="adjustSold('${inv.id}', '${it.id}', -1)">-</button>
+                <span class="qty-num">${sold}</span>
+                <button type="button" class="btn-sm btn-primary" onclick="adjustSold('${inv.id}', '${it.id}', 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const paymentsHtml = (inv.payments || []).length === 0
+        ? `<div class="item-sub">Belum ada riwayat setoran tercatat untuk invoice ini.</div>`
+        : inv.payments.slice().reverse().map(p => `
+            <div class="pay-log-item">
+              <div>
+                <div style="font-weight:700; color:#4ade80;">+${formatRp(p.amount)}</div>
+                <div class="item-sub">${formatDateIndo(p.date)}${p.note ? " · " + escapeHtml(p.note) : ""}</div>
+              </div>
+              <button type="button" class="btn-sm btn-danger" onclick="deletePayment('${inv.id}', '${p.id}')">Hapus</button>
+            </div>
+          `).join("");
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title">
+            <span>Invoice ${escapeHtml(inv.invoiceNo || "-")} — ${escapeHtml(inv.supplier || "Supplier")}</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${inv.photoDataUrl ? `<button type="button" class="btn-sm" onclick="openPhotoModal('${inv.id}')">Lihat Foto Nota</button>` : ""}
+              <button type="button" class="btn-sm btn-danger" onclick="deleteInvoice('${inv.id}')">Hapus Invoice</button>
+            </div>
+          </div>
+
+          ${alertHtml}
+
+          <div class="meta-grid">
+            <div><span class="meta-key">No. PO / Pemesanan</span><span class="meta-val">${escapeHtml(inv.poNo || "-")}</span></div>
+            <div><span class="meta-key">Kepada</span><span class="meta-val">${escapeHtml(inv.customer || "Nurwijaya")}</span></div>
+            <div><span class="meta-key">Tanggal PO</span><span class="meta-val">${formatDateIndo(inv.poDate)}</span></div>
+            <div><span class="meta-key">Jatuh Tempo</span><span class="meta-val">${formatDateIndo(inv.dueDate)}</span></div>
+            <div>
+              <span class="meta-key">Rekening Pembayaran</span>
+              <span class="meta-val">${escapeHtml(inv.bankAccount || "-")}</span>
+              ${inv.bankAccount ? `<button type="button" class="btn-sm" style="margin-left:6px;" onclick="copyText('${escapeJs(inv.bankAccount)}', 'No. rekening disalin')">Salin Rek</button>` : ""}
+            </div>
+            <div><span class="meta-key">Atas Nama / Kontak</span><span class="meta-val">${escapeHtml(inv.accountHolder || "-")} ${inv.contactName ? "· " + escapeHtml(inv.contactName) : ""}</span></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="kpi-box">
+              <div class="kpi-label">Total Tagihan Invoice</div>
+              <div class="kpi-num">${formatRp(t.totalAmount)}</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Sisa Belum Dibayar</div>
+              <div class="kpi-num" style="color:${t.remainingAmount === 0 ? "#4ade80" : "#fbbf24"};">${formatRp(t.remainingAmount)}</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Sudah Dibayar (${t.pct}%)</div>
+              <div class="kpi-num" style="color:#4ade80;">${formatRp(t.paidAmount)}</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Modal Berputar (${t.soldQty}/${t.totalQty} unit)</div>
+              <div class="kpi-num" style="color:#38bdf8;">${formatRp(t.rotatedModal)}</div>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-bar" style="width:${t.pct}%;"></div>
+          </div>
+          <div class="item-sub">Progress pembayaran: <strong>${t.pct}%</strong></div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-success btn-sm" onclick="openPaymentModal('${inv.id}')">+ Catat Cicilan / Bayar</button>
+            <button type="button" class="btn-primary btn-sm" onclick="copyWaReport('${inv.id}')">Salin Laporan WA</button>
+          </div>
+
+          <div class="scheme-box">
+            <div style="font-weight:700; font-size:0.86rem; margin-bottom:4px;">Acuan Cicilan 3 Tahap</div>
+            ${schemeHtml}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Daftar Stok &amp; Penjualan LCD (${t.totalQty} Unit)</span>
+            <span class="item-sub">Klik + / - saat LCD terjual</span>
+          </div>
+          ${itemsHtml || `<div class="item-sub">Belum ada item barang.</div>`}
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Riwayat Setoran Pembayaran</span></div>
+          ${paymentsHtml}
+        </div>
+      `;
+    }
+
+    function adjustSold(invId, itemId, delta) {
+      const inv = state.invoices.find(i => i.id === invId);
+      if (!inv) return;
+      const it = (inv.items || []).find(x => x.id === itemId);
+      if (!it) return;
+      const maxQty = Number(it.qty) || 0;
+      const nextSold = Math.max(0, Math.min(maxQty, (Number(it.sold) || 0) + delta));
+      it.sold = nextSold;
+      renderAll();
+    }
+
+    function openPaymentModal(invId) {
+      const inv = state.invoices.find(i => i.id === invId);
+      if (!inv) return;
+      const t = getInvoiceTotals(inv);
+      document.getElementById("payAmountInput").value = t.remainingAmount > 0 ? Math.min(t.remainingAmount, Math.round(t.totalAmount / 3)) : "";
+      document.getElementById("payDateInput").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("payNoteInput").value = "";
+
+      const quickBox = document.getElementById("quickPayButtons");
+      const opts = [
+        { label: "1/3 Tagihan", val: Math.round(t.totalAmount / 3) },
+        { label: "Rp 300.000", val: 300000 },
+        { label: "Rp 500.000", val: 500000 },
+        { label: "Pelunasan Sisa", val: t.remainingAmount }
+      ].filter(o => o.val > 0);
+
+      quickBox.innerHTML = opts.map(o => `
+        <button type="button" class="btn-sm" onclick="document.getElementById('payAmountInput').value=${o.val}">${o.label} (${formatRp(o.val)})</button>
+      `).join("");
+
+      document.getElementById("btnConfirmPayment").onclick = () => {
+        const amt = parseNumberLoose(document.getElementById("payAmountInput").value);
+        const dt = document.getElementById("payDateInput").value || new Date().toISOString().slice(0, 10);
+        const note = document.getElementById("payNoteInput").value.trim();
+        if (amt <= 0) {
+          showToast("Masukkan nominal pembayaran yang valid");
+          return;
+        }
+        inv.payments = inv.payments || [];
+        inv.payments.push({
+          id: "pay-" + Date.now(),
+          amount: amt,
+          date: dt,
+          note
+        });
+        closeModal("paymentModal");
+        renderAll();
+        showToast("Pembayaran " + formatRp(amt) + " tersimpan");
+      };
+
+      openModal("paymentModal");
+    }
+
+    function deletePayment(invId, payId) {
+      const inv = state.invoices.find(i => i.id === invId);
+      if (!inv) return;
+      inv.payments = (inv.payments || []).filter(p => p.id !== payId);
+      renderAll();
+      showToast("Catatan pembayaran dihapus");
+    }
+
+    function deleteInvoice(invId) {
+      if (!confirm("Yakin ingin menghapus invoice ini beserta riwayat cicilannya?")) return;
+      state.invoices = state.invoices.filter(i => i.id !== invId);
+      if (state.invoices.length === 0) {
+        state = structuredClone(DEFAULT_DATA);
+      } else if (state.activeInvoiceId === invId) {
+        state.activeInvoiceId = state.invoices[0].id;
+      }
+      renderAll();
+      showToast("Invoice dihapus");
+    }
+
+    function openPhotoModal(invId) {
+      const inv = state.invoices.find(i => i.id === invId);
+      if (!inv || !inv.photoDataUrl) return;
+      document.getElementById("photoModalBody").innerHTML = `
+        <div class="item-sub" style="margin-bottom:8px;">Invoice: <strong>${escapeHtml(inv.invoiceNo || "-")}</strong> · ${escapeHtml(inv.supplier || "-")}</div>
+        <img src="${inv.photoDataUrl}" class="preview-img" style="max-height:70vh;" alt="Foto Invoice" />
+      `;
+      openModal("photoModal");
+    }
+
+    function copyWaReport(invId) {
+      const inv = state.invoices.find(i => i.id === invId);
+      if (!inv) return;
+      const t = getInvoiceTotals(inv);
+      const lines = [
+        `*LAPORAN PEMBAYARAN TEMPO LCD*`,
+        `Kepada: ${inv.contactName || inv.supplier || "-"}`,
+        `Dari: ${inv.customer || "Nurwijaya"}`,
+        `No. Invoice / PO: ${inv.invoiceNo || "-"} / ${inv.poNo || "-"}`,
+        `Jatuh Tempo: ${formatDateIndo(inv.dueDate)}`,
+        `Total Tagihan: *${formatRp(t.totalAmount)}*`,
+        `Sudah Dibayar: *${formatRp(t.paidAmount)}*`,
+        `Sisa Tagihan: *${formatRp(t.remainingAmount)}*`
+      ];
+      if (inv.bankAccount) {
+        lines.push(`Rekening Tujuan: ${inv.bankAccount}${inv.accountHolder ? " a.n. " + inv.accountHolder : ""}`);
+      }
+      if ((inv.payments || []).length > 0) {
+        const last = inv.payments[inv.payments.length - 1];
+        lines.push(`Setoran Terakhir: ${formatRp(last.amount)} (${formatDateIndo(last.date)})${last.note ? " - " + last.note : ""}`);
+      }
+      copyText(lines.join("
+"), "Laporan WA disalin ke clipboard");
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(successMsg);
+    }
+
+    // NEW INVOICE & AUTO-EXTRACTION
+    document.getElementById("btnOpenNewInvoice").addEventListener("click", () => {
+      draftPhotoDataUrl = "";
+      draftItems = [{ id: "d-" + Date.now(), name: "", qty: 1, unitPrice: 0 }];
+      document.getElementById("invoiceFileInput").value = "";
+      document.getElementById("rawNotaText").value = "";
+      document.getElementById("extractStatus").textContent = "Pilih foto nota untuk mengekstrak daftar barang secara otomatis.";
+      document.getElementById("draftPhotoPreview").style.display = "none";
+      document.getElementById("newSupplier").value = "";
+      document.getElementById("newInvoiceNo").value = "";
+      document.getElementById("newPoNo").value = "";
+      document.getElementById("newCustomer").value = "Nurwijaya";
+      document.getElementById("newPoDate").value = new Date().toISOString().slice(0, 10);
+      const due = new Date(Date.now() + 20 * 24 * 60 * 60 * 1000);
+      document.getElementById("newDueDate").value = due.toISOString().slice(0, 10);
+      document.getElementById("newBankAccount").value = "";
+      document.getElementById("newAccountHolder").value = "";
+      document.getElementById("newContactName").value = "";
+      renderDraftItems();
+      openModal("newInvoiceModal");
+    });
+
+    document.getElementById("btnAddDraftItem").addEventListener("click", () => {
+      draftItems.push({ id: "d-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), name: "", qty: 1, unitPrice: 0 });
+      renderDraftItems();
+    });
+
+    function renderDraftItems() {
+      const box = document.getElementById("draftItemsContainer");
+      if (!draftItems.length) {
+        draftItems = [{ id: "d-" + Date.now(), name: "", qty: 1, unitPrice: 0 }];
+      }
+      box.innerHTML = draftItems.map((it, idx) => {
+        const sub = (Number(it.qty) || 0) * (Number(it.unitPrice) || 0);
+        return `
+          <div class="draft-item-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <span class="item-sub">Item #${idx + 1} · Subtotal: <strong>${formatRp(sub)}</strong></span>
+              <button type="button" class="btn-sm btn-danger" onclick="removeDraftItem('${it.id}')">Hapus</button>
+            </div>
+            <input type="text" placeholder="Nama Produk LCD (contoh: MEETOO OPPO A15/A57/A18)" value="${escapeAttr(it.name)}" oninput="updateDraftItem('${it.id}', 'name', this.value)" />
+            <div class="draft-grid-2">
+              <div>
+                <label>Qty (Unit)</label>
+                <input type="number" min="1" step="1" value="${Number(it.qty) || 1}" oninput="updateDraftItem('${it.id}', 'qty', this.value)" />
+              </div>
+              <div>
+                <label>Harga Satuan (Rp)</label>
+                <input type="number" min="0" step="1" value="${Number(it.unitPrice) || 0}" oninput="updateDraftItem('${it.id}', 'unitPrice', this.value)" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      updateDraftTotals();
+    }
+
+    function updateDraftItem(id, field, val) {
+      const item = draftItems.find(x => x.id === id);
+      if (!item) return;
+      if (field === "name") {
+        item.name = val;
+      } else if (field === "qty") {
+        item.qty = Math.max(1, parseInt(val, 10) || 1);
+      } else if (field === "unitPrice") {
+        item.unitPrice = Math.max(0, parseNumberLoose(val));
+      }
+      updateDraftTotals();
+    }
+
+    function removeDraftItem(id) {
+      draftItems = draftItems.filter(x => x.id !== id);
+      renderDraftItems();
+    }
+
+    function updateDraftTotals() {
+      const totalQty = draftItems.reduce((a, b) => a + (Number(b.qty) || 0), 0);
+      const totalAmt = draftItems.reduce((a, b) => a + (Number(b.qty) || 0) * (Number(b.unitPrice) || 0), 0);
+      document.getElementById("draftSummaryQty").textContent = `${totalQty} unit (${draftItems.length} baris)`;
+      document.getElementById("draftGrandTotal").textContent = formatRp(totalAmt);
+    }
+
+    async function compressImageFile(file, maxWidth = 1024, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("invoiceFileInput").addEventListener("change", async e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        document.getElementById("extractStatus").textContent = "Mengompres foto nota...";
+        draftPhotoDataUrl = await compressImageFile(file);
+        const imgEl = document.getElementById("draftPhotoPreview");
+        imgEl.src = draftPhotoDataUrl;
+        imgEl.style.display = "block";
+        const apiKey = localStorage.getItem(API_KEY_STORAGE) || "";
+        if (apiKey) {
+          await extractInvoiceWithGemini(draftPhotoDataUrl, apiKey);
+        } else {
+          document.getElementById("extractStatus").textContent = "Foto tersimpan. Isi API Key AI untuk baca foto otomatis, atau tempel teks nota di kolom bawah.";
+        }
+      } catch (err) {
+        document.getElementById("extractStatus").textContent = "Gagal memproses foto: " + err.message;
+      }
+    });
+
+    document.getElementById("btnRunAiExtract").addEventListener("click", async () => {
+      const apiKey = localStorage.getItem(API_KEY_STORAGE) || "";
+      const rawText = document.getElementById("rawNotaText").value.trim();
+      if (!draftPhotoDataUrl && !rawText) {
+        openModal("apiKeyModal");
+        showToast("Upload foto atau masukkan API Key / teks nota dulu");
+        return;
+      }
+      if (draftPhotoDataUrl && apiKey) {
+        await extractInvoiceWithGemini(draftPhotoDataUrl, apiKey);
+      } else if (rawText) {
+        parseRawNotaText(rawText);
+      } else {
+        openModal("apiKeyModal");
+        showToast("Masukkan Gemini API Key untuk baca foto otomatis");
+      }
+    });
+
+    async function extractInvoiceWithGemini(dataUrl, apiKey) {
+      const statusEl = document.getElementById("extractStatus");
+      statusEl.textContent = "Membaca daftar barang dari foto invoice via Gemini AI...";
+      try {
+        const base64Data = dataUrl.split(",")[1];
+        const prompt = `Ekstrak informasi invoice/nota pembelian LCD HP ini ke format JSON murni tanpa markdown.
+Kembalikan objek dengan struktur:
+{
+  "supplier": "nama perusahaan/penjual",
+  "invoiceNo": "nomor invoice",
+  "poNo": "nomor PO/pemesanan",
+  "customer": "nama pembeli/toko",
+  "poDate": "YYYY-MM-DD jika ada",
+  "dueDate": "YYYY-MM-DD jika ada",
+  "bankAccount": "bank dan nomor rekening",
+  "accountHolder": "atas nama rekening",
+  "contactName": "nama finance/sales",
+  "items": [
+    { "name": "nama produk LCD", "qty": 1, "unitPrice": 115000 }
+  ]
+}
+Pastikan qty dan unitPrice berupa angka bulat (bukan subtotal jika yang tercantum adalah harga satuan).`;
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inlineData: { mimeType: "image/jpeg", data: base64Data } }
+              ]
+            }],
+            generationConfig: {
+              responseMimeType: "application/json"
+            }
+          })
+        });
+
+        if (!resp.ok) {
+          throw new Error("HTTP " + resp.status);
+        }
+        const json = await resp.json();
+        const textOut = json?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+        const cleaned = textOut.replace(/```json|```/gi, "").trim();
+        const data = JSON.parse(cleaned);
+        applyParsedInvoiceData(data);
+        statusEl.textContent = "Berhasil mengekstrak daftar barang dari foto invoice.";
+        showToast("Daftar barang berhasil diekstrak");
+      } catch (err) {
+        statusEl.textContent = "Gagal baca otomatis via AI (" + err.message + "). Anda tetap bisa input manual.";
+        showToast("Gagal ekstrak foto AI");
+      }
+    }
+
+    function applyParsedInvoiceData(data) {
+      if (!data || typeof data !== "object") return;
+      if (data.supplier) document.getElementById("newSupplier").value = data.supplier;
+      if (data.invoiceNo) document.getElementById("newInvoiceNo").value = data.invoiceNo;
+      if (data.poNo) document.getElementById("newPoNo").value = data.poNo;
+      if (data.customer) document.getElementById("newCustomer").value = data.customer;
+      if (data.poDate) document.getElementById("newPoDate").value = data.poDate;
+      if (data.dueDate) document.getElementById("newDueDate").value = data.dueDate;
+      if (data.bankAccount) document.getElementById("newBankAccount").value = data.bankAccount;
+      if (data.accountHolder) document.getElementById("newAccountHolder").value = data.accountHolder;
+      if (data.contactName) document.getElementById("newContactName").value = data.contactName;
+
+      if (Array.isArray(data.items) && data.items.length > 0) {
+        draftItems = data.items.map((it, i) => ({
+          id: "d-" + Date.now() + "-" + i,
+          name: String(it.name || "").trim(),
+          qty: Math.max(1, parseNumberLoose(it.qty) || 1),
+          unitPrice: Math.max(0, parseNumberLoose(it.unitPrice) || 0)
+        }));
+        renderDraftItems();
+      }
+    }
+
+    document.getElementById("btnSampleText").addEventListener("click", () => {
+      document.getElementById("rawNotaText").value = [
+        "CV. Ariera Teknologi | No Invoice: ATM208 | PO: NS002 | Tempo: 2026-12-28",
+        "BCA 4182005758 Arief Deris Firmansyah",
+        "1 MEETOO REALME C20/C11 2021 | 2 | Rp112.860",
+        "2 WONDERFUL VIVO Y20 | 2 | Rp109.440"
+      ].join("
+");
+      parseRawNotaText(document.getElementById("rawNotaText").value);
+    });
+
+    document.getElementById("btnParseTextOnly").addEventListener("click", () => {
+      const txt = document.getElementById("rawNotaText").value.trim();
+      if (!txt) {
+        showToast("Teks nota masih kosong");
+        return;
+      }
+      parseRawNotaText(txt);
+    });
+
+    function parseRawNotaText(text) {
+      const lines = text.split(/?
+/).map(l => l.trim()).filter(Boolean);
+      const parsedItems = [];
+
+      lines.forEach((line, idx) => {
+        const invMatch = line.match(/(?:no\.?\s*invoice|invoice)\s*[:#-]?\s*([A-Za-z0-9-]+)/i);
+        if (invMatch) document.getElementById("newInvoiceNo").value = invMatch[1];
+
+        const poMatch = line.match(/(?:no\.?\s*po|po|pemesanan)\s*[:#-]?\s*([A-Za-z0-9-]+)/i);
+        if (poMatch) document.getElementById("newPoNo").value = poMatch[1];
+
+        const dateMatch = line.match(/(20\d{2}-\d{2}-\d{2})/);
+        if (dateMatch) document.getElementById("newDueDate").value = dateMatch[1];
+
+        const rekMatch = line.match(/(BCA|BRI|BNI|MANDIRI|CIMB|PERMATA)\s*[:#-]?\s*(\d{6,20})/i);
+        if (rekMatch) document.getElementById("newBankAccount").value = `${rekMatch[1].toUpperCase()} ${rekMatch[2]}`;
+
+        if (/cv\.|pt\.|teknologi|jaya|abadi|motor|sparepart/i.test(line) && !document.getElementById("newSupplier").value) {
+          document.getElementById("newSupplier").value = line.split("|")[0].trim();
+        }
+
+        if (line.includes("|")) {
+          const cols = line.split("|").map(c => c.trim());
+          if (cols.length >= 3) {
+            const nameCol = cols[0].replace(/^\d+[\.)]?\s*/, "").trim();
+            const qtyVal = Math.max(1, parseNumberLoose(cols[1]) || 1);
+            const priceVal = parseNumberLoose(cols[2]);
+            if (nameCol && priceVal > 0 && !/invoice|tempo|bca|rekening/i.test(nameCol)) {
+              parsedItems.push({
+                id: "p-" + Date.now() + "-" + idx,
+                name: nameCol,
+                qty: qtyVal,
+                unitPrice: priceVal
+              });
+            }
+          }
+        }
+      });
+
+      if (parsedItems.length > 0) {
+        draftItems = parsedItems;
+        renderDraftItems();
+        showToast(`Terbaca ${parsedItems.length} baris barang dari teks`);
+      } else {
+        showToast("Info header diperbarui; periksa baris barang di bawah");
+      }
+    }
+
+    document.getElementById("btnSaveNewInvoice").addEventListener("click", () => {
+      const supplier = document.getElementById("newSupplier").value.trim() || "Supplier Baru";
+      const invoiceNo = document.getElementById("newInvoiceNo").value.trim() || ("INV-" + String(Date.now()).slice(-4));
+      const poNo = document.getElementById("newPoNo").value.trim();
+      const customer = document.getElementById("newCustomer").value.trim() || "Nurwijaya";
+      const poDate = document.getElementById("newPoDate").value;
+      const dueDate = document.getElementById("newDueDate").value;
+      const bankAccount = document.getElementById("newBankAccount").value.trim();
+      const accountHolder = document.getElementById("newAccountHolder").value.trim();
+      const contactName = document.getElementById("newContactName").value.trim();
+
+      const validItems = draftItems
+        .map((it, idx) => ({
+          id: "it-" + Date.now() + "-" + idx,
+          name: (it.name || "").trim() || `Item LCD #${idx + 1}`,
+          qty: Math.max(1, Number(it.qty) || 1),
+          unitPrice: Math.max(0, Number(it.unitPrice) || 0),
+          sold: 0
+        }))
+        .filter(it => it.qty > 0);
+
+      if (validItems.length === 0) {
+        showToast("Minimal isi 1 baris barang");
+        return;
+      }
+
+      const newInv = {
+        id: "inv-" + Date.now(),
+        supplier,
+        invoiceNo,
+        poNo,
+        customer,
+        poDate,
+        dueDate,
+        bankAccount,
+        accountHolder,
+        contactName,
+        photoDataUrl: draftPhotoDataUrl || "",
+        items: validItems,
+        payments: []
+      };
+
+      state.invoices.unshift(newInv);
+      state.activeInvoiceId = newInv.id;
+      closeModal("newInvoiceModal");
+      renderAll();
+      showToast("Invoice " + invoiceNo + " berhasil disimpan");
+    });
+
+    // BACKUP / RESTORE
+    document.getElementById("btnOpenBackup").addEventListener("click", () => {
+      document.getElementById("backupJsonArea").value = JSON.stringify(state, null, 2);
+      openModal("backupModal");
+    });
+
+    document.getElementById("btnDownloadBackup").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `nurwijaya-lcd-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("File backup JSON diunduh");
+    });
+
+    document.getElementById("restoreFileInput").addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        applyJsonString(ev.target.result);
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("btnApplyJsonText").addEventListener("click", () => {
+      applyJsonString(document.getElementById("backupJsonArea").value);
+    });
+
+    function applyJsonString(raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.invoices) || parsed.invoices.length === 0) {
+          throw new Error("Struktur JSON tidak valid");
+        }
+        state = parsed;
+        closeModal("backupModal");
+        renderAll();
+        showToast("Data berhasil dipulihkan dari JSON");
+      } catch (err) {
+        showToast("JSON tidak valid: " + err.message);
+      }
+    }
+
+    document.getElementById("btnResetDemo").addEventListener("click", () => {
+      if (!confirm("Reset semua data ke Invoice ATM207 bawaan?")) return;
+      state = structuredClone(DEFAULT_DATA);
+      closeModal("backupModal");
+      renderAll();
+      showToast("Data direset ke bawaan awal");
+    });
+
+    // API KEY MODAL
+    document.getElementById("btnOpenApiKey").addEventListener("click", () => {
+      document.getElementById("geminiApiKeyInput").value = localStorage.getItem(API_KEY_STORAGE) || "";
+      openModal("apiKeyModal");
+    });
+
+    document.getElementById("btnSaveApiKey").addEventListener("click", () => {
+      const k = document.getElementById("geminiApiKeyInput").value.trim();
+      if (!k) {
+        showToast("Masukkan API Key terlebih dahulu");
+        return;
+      }
+      localStorage.setItem(API_KEY_STORAGE, k);
+      closeModal("apiKeyModal");
+      showToast("Gemini API Key tersimpan");
+    });
+
+    document.getElementById("btnClearApiKey").addEventListener("click", () => {
+      localStorage.removeItem(API_KEY_STORAGE);
+      document.getElementById("geminiApiKeyInput").value = "";
+      showToast("Gemini API Key dihapus");
+    });
+
+    // MODAL & ESCAPE
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", e => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function escapeJs(str) {
+      return String(str || "").replace(/\/g, "\\").replace(/'/g, "\'");
+    }
+
+    // PWA INSTALL & SERVICE WORKER
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("btnInstallApp").style.display = "inline-flex";
+    });
+
+    document.getElementById("btnInstallApp").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("btnInstallApp").style.display = "none";
+      if (res && res.outcome === "accepted") {
+        showToast("Aplikasi sedang dipasang di HP");
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      document.getElementById("btnInstallApp").style.display = "none";
+      document.getElementById("installBadge").style.display = "inline-block";
+    });
+
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
+      document.getElementById("installBadge").style.display = "inline-block";
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
